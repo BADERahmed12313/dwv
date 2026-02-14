@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>QB Ultimate Builder - Bader Ahmed</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:'Cairo',sans-serif;
+background:#0f0f0f;
+color:#fff;
+}
+
+header{
+background:#111;
+padding:20px;
+text-align:center;
+font-size:26px;
+font-weight:700;
+color:#00ff99;
+box-shadow:0 0 20px rgba(0,255,153,.3);
+}
+
+.container{
+width:95%;
+max-width:1200px;
+margin:30px auto;
+}
+
+.tabs{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:20px;
+}
+
+.tabs button{
+background:#1c1c1c;
+border:none;
+color:#fff;
+padding:10px 18px;
+border-radius:8px;
+cursor:pointer;
+transition:.3s;
+}
+
+.tabs button:hover{
+background:#00ff99;
+color:#000;
+}
+
+.card{
+background:#151515;
+padding:25px;
+border-radius:15px;
+box-shadow:0 0 25px rgba(0,255,153,.2);
+}
+
+input, select{
+width:100%;
+padding:10px;
+margin:8px 0;
+background:#222;
+border:none;
+border-radius:8px;
+color:#fff;
+}
+
+label{
+font-size:14px;
+color:#aaa;
+}
+
+button.action{
+background:#00ff99;
+border:none;
+padding:10px;
+width:100%;
+border-radius:10px;
+font-weight:700;
+cursor:pointer;
+margin-top:10px;
+}
+
+textarea{
+width:100%;
+height:350px;
+margin-top:20px;
+background:#000;
+color:#00ff99;
+border:none;
+border-radius:10px;
+padding:15px;
+font-family:monospace;
+}
+
+.copybtn{
+background:#0099ff;
+margin-top:10px;
+}
+
+.grade-box{
+background:#1e1e1e;
+padding:15px;
+border-radius:10px;
+margin-top:10px;
+}
+
+footer{
+text-align:center;
+margin:30px 0;
+color:#666;
+}
+
+</style>
+</head>
+<body>
+
+<header>🔥 QB Ultimate Builder</header>
+
+<div class="container">
+
+<div class="tabs">
+<button onclick="showSection('job')">الوظائف</button>
+<button onclick="showSection('vehicle')">السيارات</button>
+<button onclick="showSection('item')">الأيتمات</button>
+<button onclick="showSection('gang')">العصابات</button>
+</div>
+
+<div class="card" id="content"></div>
+
+<textarea id="output" placeholder="الكود سيظهر هنا..."></textarea>
+<button class="action copybtn" onclick="copyCode()">📋 نسخ الكود</button>
+
+</div>
+
+<footer>Made By Bader Ahmed</footer>
+
+<script>
+
+let gradeCount = 0;
+
+function showSection(type){
+
+gradeCount = 0;
+
+if(type==='job'){
+document.getElementById('content').innerHTML=`
+<h2>إنشاء وظيفة</h2>
+<input id="jobname" placeholder="اسم الوظيفة البرمجي">
+<input id="joblabel" placeholder="الاسم الظاهر">
+<label>Default Duty</label>
+<select id="duty">
+<option value="true">true</option>
+<option value="false">false</option>
+</select>
+<label>Off Duty Pay</label>
+<select id="offduty">
+<option value="true">true</option>
+<option value="false">false</option>
+</select>
+
+<h3>الرتب</h3>
+<div id="grades"></div>
+<button class="action" onclick="addJobGrade()">➕ إضافة رتبة</button>
+<button class="action" onclick="generateJob()">🔥 إنشاء الوظيفة</button>
+`;
+}
+
+if(type==='vehicle'){
+document.getElementById('content').innerHTML=`
+<h2>إضافة سيارة إلى vehicles.lua</h2>
+
+<input id="vehmodel" placeholder="Model (nimbus)">
+<input id="vehname" placeholder="الاسم الظاهر (Nimbus)">
+<input id="vehbrand" placeholder="البراند (Buckingham)">
+<input type="number" id="vehprice" placeholder="السعر (45000)">
+<input id="vehcategory" placeholder="الفئة البرمجية (planes)">
+<input id="vehcategorylabel" placeholder="اسم الفئة الظاهر (Planes)">
+<input id="vehshop" placeholder="اسم الشوب (air)">
+
+<button class="action" onclick="generateVehicle()">🚗 إنشاء السيارة</button>
+`;
+}
+
+if(type==='item'){
+document.getElementById('content').innerHTML=`
+<h2>إنشاء Item</h2>
+<input id="itemname" placeholder="اسم الايتم">
+<input id="itemlabel" placeholder="الاسم الظاهر">
+<input id="itemweight" placeholder="الوزن">
+<input id="itemdesc" placeholder="الوصف">
+<button class="action" onclick="generateItem()">📦 إنشاء</button>
+`;
+}
+
+if(type==='gang'){
+document.getElementById('content').innerHTML=`
+<h2>إنشاء عصابة</h2>
+<input id="gangname" placeholder="اسم العصابة البرمجي (mafia)">
+<input id="ganglabel" placeholder="الاسم الظاهر (Mafia)">
+
+<h3>الرتب</h3>
+<div id="grades"></div>
+<button class="action" onclick="addGangGrade()">➕ إضافة رتبة</button>
+<button class="action" onclick="generateGang()">🔥 إنشاء العصابة</button>
+`;
+}
+
+}
+
+function addJobGrade(){
+let div=document.createElement("div");
+div.className="grade-box";
+div.innerHTML=`
+<input placeholder="اسم الرتبة" id="gname_${gradeCount}">
+<input type="number" placeholder="الراتب" id="gpay_${gradeCount}">
+<label>Boss؟</label>
+<select id="gboss_${gradeCount}">
+<option value="false">لا</option>
+<option value="true">نعم</option>
+</select>
+`;
+document.getElementById("grades").appendChild(div);
+gradeCount++;
+}
+
+function addGangGrade(){
+let div=document.createElement("div");
+div.className="grade-box";
+div.innerHTML=`
+<input placeholder="اسم الرتبة" id="gname_${gradeCount}">
+<label>Boss؟</label>
+<select id="gboss_${gradeCount}">
+<option value="false">لا</option>
+<option value="true">نعم</option>
+</select>
+`;
+document.getElementById("grades").appendChild(div);
+gradeCount++;
+}
+
+function generateJob(){
+let jobname=document.getElementById("jobname").value;
+let label=document.getElementById("joblabel").value;
+let duty=document.getElementById("duty").value;
+let offduty=document.getElementById("offduty").value;
+
+let grades='';
+for(let i=0;i<gradeCount;i++){
+let n=document.getElementById(`gname_${i}`)?.value;
+let p=document.getElementById(`gpay_${i}`)?.value;
+let b=document.getElementById(`gboss_${i}`)?.value;
+if(n && p){
+grades+=`
+        ['${i}'] = {
+            name = '${n}',
+            ${b==="true"?"isboss = true,":""}
+            payment = ${p}
+        },
+`;
+}
+}
+
+document.getElementById("output").value=
+`['${jobname}'] = {
+    label = '${label}',
+    defaultDuty = ${duty},
+    offDutyPay = ${offduty},
+    grades = {${grades}
+    },
+},`;
+}
+
+function generateGang(){
+
+let gangname=document.getElementById("gangname").value;
+let label=document.getElementById("ganglabel").value;
+
+let grades='';
+for(let i=0;i<gradeCount;i++){
+let n=document.getElementById(`gname_${i}`)?.value;
+let b=document.getElementById(`gboss_${i}`)?.value;
+if(n){
+grades+=`
+        ['${i}'] = {
+            name = '${n}'${b==="true"?",\n            isboss = true":""}
+        },
+`;
+}
+}
+
+document.getElementById("output").value=
+`['${gangname}'] = {
+    label = '${label}',
+    grades = {${grades}
+    },
+},`;
+}
+
+function generateVehicle(){
+let model = document.getElementById("vehmodel").value;
+let name = document.getElementById("vehname").value;
+let brand = document.getElementById("vehbrand").value;
+let price = document.getElementById("vehprice").value;
+let category = document.getElementById("vehcategory").value;
+let categoryLabel = document.getElementById("vehcategorylabel").value;
+let shop = document.getElementById("vehshop").value;
+
+document.getElementById("output").value =
+`['${model}'] = {
+    ['name'] = '${name}',
+    ['brand'] = '${brand}',
+    ['model'] = '${model}',
+    ['price'] = ${price},
+    ['category'] = '${category}',
+    ['categoryLabel'] = '${categoryLabel}',
+    ['hash'] = \`${model}\`,
+    ['shop'] = '${shop}',
+},`;
+}
+
+function generateItem(){
+let n=document.getElementById("itemname").value;
+let l=document.getElementById("itemlabel").value;
+let w=document.getElementById("itemweight").value;
+let d=document.getElementById("itemdesc").value;
+
+document.getElementById("output").value=
+`['${n}'] = {
+    name = '${n}',
+    label = '${l}',
+    weight = ${w},
+    type = 'item',
+    image = '${n}.png',
+    unique = false,
+    useable = true,
+    description = '${d}',
+},`;
+}
+
+function copyCode(){
+let text=document.getElementById("output");
+text.select();
+document.execCommand("copy");
+alert("تم النسخ ✅");
+}
+
+showSection('job');
+
+</script>
+
+</body>
+</html>
